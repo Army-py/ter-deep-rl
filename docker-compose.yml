@@ -1,0 +1,49 @@
+# Docker Compose for the TER reward-design study.
+#
+# All services share one image (built once from the Dockerfile) and differ only
+# in the command they run. Source, configs and outputs are bind-mounted so code
+# edits take effect without a rebuild and results land on the host.
+#
+#   docker compose build                # build the image
+#   docker compose run --rm test        # run the test suite
+#   docker compose run --rm experiment  # train+evaluate the baseline variant
+#   docker compose run --rm experiment python scripts/run_experiment.py experiments/configs/sparse.yaml
+#   docker compose run --rm all         # train+evaluate all five variants
+#   docker compose up tensorboard       # serve TensorBoard at http://localhost:6006
+
+x-ter: &ter
+  build: .
+  image: ter:latest
+  # Editable source + configs in, experiment outputs out. The image's /app/.venv
+  # is deliberately NOT mounted over, so the installed dependencies survive.
+  volumes:
+    - ./src:/app/src
+    - ./scripts:/app/scripts
+    - ./tests:/app/tests
+    - ./experiments:/app/experiments
+    - ./notebooks:/app/notebooks
+    - ./results:/app/results
+    - ./figures:/app/figures
+
+services:
+  # Train + evaluate a single variant (override the command to pick another).
+  experiment:
+    <<: *ter
+    command: python scripts/run_experiment.py experiments/configs/baseline.yaml
+
+  # Train + evaluate all five reward variants sequentially.
+  all:
+    <<: *ter
+    command: python scripts/run_all.py
+
+  # Run the pytest suite.
+  test:
+    <<: *ter
+    command: pytest -q
+
+  # Serve TensorBoard over the results directory.
+  tensorboard:
+    <<: *ter
+    ports:
+      - "6006:6006"
+    command: tensorboard --logdir results --host 0.0.0.0 --port 6006

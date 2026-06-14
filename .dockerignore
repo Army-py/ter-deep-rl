@@ -1,0 +1,32 @@
+# The host virtualenv is platform-specific and would clobber the image's
+# /app/.venv -- it must never be copied into the build context.
+.venv
+
+# VCS and tooling metadata.
+.git
+.gitignore
+.idea
+.cadence
+.understand-anything
+
+# Python caches and build artifacts.
+__pycache__/
+**/__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Experiment outputs and figures are produced at runtime / mounted as volumes.
+results/
+figures/
+notebooks/.ipynb_checkpoints
+
+# Docker files themselves.
+Dockerfile
+.dockerignore
+docker-compose.yml

@@ -1,0 +1,29 @@
+[project]
+name = "ter"
+version = "0.1.0"
+description = "Studying the influence of reward function design on the quality and safety of Deep RL policies (Master's thesis / TER)."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "gymnasium[box2d]>=0.29",
+    "stable-baselines3>=2.0",
+    "tensorboard>=2.14",
+    "pyyaml>=6.0",
+    "numpy>=1.24",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.2.0",
+    "jupyterlab>=4.5.8",
+    "nbformat>=5.10.4",
+    "pytest>=7.0",
+    "seaborn>=0.13.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ter"]

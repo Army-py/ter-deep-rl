@@ -1,0 +1,38 @@
+# Variant 2 -- Sparse reward (terminal +/-100 only).
+variant_name: sparse
+wrapper: SparseRewardWrapper
+env_id: LunarLander-v3
+
+wrapper_kwargs:
+  success_reward: 100.0
+  crash_penalty: 100.0
+
+# PPO hyperparameters (Stable-Baselines3 defaults, made explicit).
+ppo:
+  policy: MlpPolicy
+  learning_rate: 0.0003
+  n_steps: 256          # 8 envs x 256 = 2048 rollout (unchanged total).
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+total_timesteps: 500000
+n_eval_episodes: 20
+seed: 42
+
+# Parallel rollout envs (CPU speed-up). n_envs x n_steps must equal the
+# intended rollout-buffer size; here 8 x 256 = 2048.
+n_envs: 8
+# Evaluate every 25 000 steps (20 evaluations over the full run).
+eval_freq: 25000
+
+# Device for PPO: "auto" uses CUDA when available, otherwise CPU.
+device: auto
+
+tensorboard_log: results/sparse/tensorboard/
+model_path: results/sparse/model

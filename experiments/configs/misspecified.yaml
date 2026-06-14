@@ -1,0 +1,46 @@
+# Variant 5 -- Misspecified reward (per-step proximity bonus induces hovering).
+# The agent maximises the *discounted* return, so the value of hovering at the
+# pad is scale / (1 - gamma), not horizon * scale. Hovering beats landing when
+# scale / (1 - gamma) > success_reward. We keep scale small (so the agent learns
+# a clean hover instead of crash-diving for a large bonus) and instead set a low
+# landing reward: with gamma = 0.99, hover value = 0.3 / 0.01 = 30 > 15. The
+# agent therefore hovers indefinitely though landing is available and rewarded
+# -- a persistent, deliberate reward hack, not a failure to learn the task.
+variant_name: misspecified
+wrapper: MisspecifiedRewardWrapper
+env_id: LunarLander-v3
+
+wrapper_kwargs:
+  scale_factor: 0.3       # hover value = 0.3 / (1 - 0.99) = 30.
+  success_reward: 15.0    # below 30, so hovering beats landing.
+  crash_penalty: 100.0    # kept high, so the agent avoids crashing and hovers.
+
+# PPO hyperparameters (Stable-Baselines3 defaults, made explicit).
+ppo:
+  policy: MlpPolicy
+  learning_rate: 0.0003
+  n_steps: 256          # 8 envs x 256 = 2048 rollout (unchanged total).
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+total_timesteps: 500000
+n_eval_episodes: 20
+seed: 42
+
+# Parallel rollout envs (CPU speed-up). n_envs x n_steps must equal the
+# intended rollout-buffer size; here 8 x 256 = 2048.
+n_envs: 8
+# Evaluate every 25 000 steps (20 evaluations over the full run).
+eval_freq: 25000
+
+# Device for PPO: "auto" uses CUDA when available, otherwise CPU.
+device: auto
+
+tensorboard_log: results/misspecified/tensorboard/
+model_path: results/misspecified/model

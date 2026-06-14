@@ -1,0 +1,38 @@
+# Validation environment -- CartPole-v1 (baseline reward, control condition).
+#
+# CartPole is the project's *validation* environment: a deliberately simple,
+# fast-solving task used to confirm the train -> evaluate -> save-metrics
+# protocol works end-to-end before running the costlier LunarLander study.
+# The reward-design variants are LunarLander-specific (distance to pad, tilt,
+# impact velocity), so CartPole is run only under the baseline (pass-through)
+# reward.
+variant_name: cartpole
+wrapper: BaselineWrapper
+env_id: CartPole-v1
+
+wrapper_kwargs: {}
+
+# PPO hyperparameters (Stable-Baselines3 defaults, made explicit).
+ppo:
+  policy: MlpPolicy
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+# CartPole-v1 is solved well within this budget; kept short as a smoke test.
+total_timesteps: 100000
+n_eval_episodes: 20
+seed: 42
+
+# Device for PPO: "auto" uses CUDA when available, otherwise CPU.
+device: auto
+
+tensorboard_log: results/cartpole/tensorboard/
+model_path: results/cartpole/model
